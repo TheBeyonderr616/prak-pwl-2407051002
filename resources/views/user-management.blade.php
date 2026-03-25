@@ -1,78 +1,84 @@
 @extends('layouts.app')
 
-
 @section('content')
-    <h1>User Management</h1>
-    <p>ini adalah halaman user management</p>
-    <a class="btn btn-primary" href="{{ route('user-management.create') }}">Tambah User</a>
+<div class="container py-4">
+    <h1 class="mb-4">User Management</h1>
 
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Sukses!</strong> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-    <table border="1" cellpadding="10" style="margin: 0 auto;">
-        <tr style="background-color: #0000ff;">
-            <th>ID</th>
-            <th>Nama</th>
-            <th>NPM</th>
-            <th>Kelas</th>
-            <th>Aksi</th>
-        </tr>
-        @foreach ($users as $user)
-            <tr>
-                <td>{{ $user->id }}</td>
-                <td>{{ $user->name }}</td>
-                <td>{{ $user->npm }}</td>
-                <td>{{ $user->nama_kelas }}</td>
-                <td>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-                        data-bs-target="#editModal{{ $user->id }}">Edit</button>
-                    <form action="{{ route('user-management.destroy', $user->id) }}" method="POST">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-danger" type="submit">Hapus</button>
-                    </form>
-                </td>
-            </tr>
-        @endforeach
-    </table>
+    <div class="mb-3">
+        <a class="btn btn-primary" href="{{ route('user-management.create') }}">Tambah User</a>
+    </div>
 
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID (UUID)</th>
+                    <th>Nama</th>
+                    <th>NPM</th>
+                    <th>Kelas</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($users as $user)
+                <tr>
+                    <td style="font-size: 0.85rem;">{{ $user->id }}</td> <td>{{ $user->name }}</td> <td>{{ $user->npm }}</td> <td>{{ $user->nama_kelas }}</td> <td>
+                        <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                            data-bs-target="#editModal{{ $user->id }}">Edit</button> <form action="{{ route('user-management.destroy', $user->id) }}" method="POST" class="d-inline">
+                            @csrf
+                            @method('DELETE') <button class="btn btn-danger btn-sm" onclick="return confirm('Hapus data ini?')">Hapus</button> </form>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 
-    @foreach ($users as $user)
-    <!-- Modal -->
-    <div class="modal fade" id="editModal{{ $user->id }}" tabindex="-1" aria-labelledby="editModalLabel{{ $user->id }}" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="editModalLabel{{ $user->id }}">Modal title</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form action="{{ route('user-management.update', $user->id) }}" method="POST">
-                        @csrf
-                        @method('PUT')
-                        <div class="mb-3">
-                            <label for="name" class="form-label">Nama</label>
-                            <input type="text" class="form-control" id="name" name="name" value="{{ $user->name }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="npm" class="form-label">NPM</label>
-                            <input type="text" class="form-control" id="npm" name="npm" value="{{ $user->npm }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="kelas_id" class="form-label">Kelas</label>
-                            <select class="form-select" id="kelas_id" name="kelas_id">
-                                @foreach ($kelas as $k)
-                                    <option value="{{ $k->id }}" {{ $k->id == $user->kelas_id ? 'selected' : '' }}>
-                                        {{ $k->nama_kelas }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary">Simpan</button>
-                        </div>
-                    </form>
-                </div>
+    <div class="d-flex justify-content-center mt-3">
+        {{ $users->links() }}
+    </div>
+</div>
+
+@foreach ($users as $user)
+<div class="modal fade" id="editModal{{ $user->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+            <form action="{{ route('user-management.update', $user->id) }}" method="POST">
+                @csrf
+                @method('PUT') <div class="modal-body text-start">
+                    <div class="mb-3">
+                        <label class="form-label">Nama</label>
+                        <input type="text" class="form-control" name="name" value="{{ $user->name }}" required> </div>
+                    <div class="mb-3">
+                        <label class="form-label">NPM</label>
+                        <input type="text" class="form-control" name="npm" value="{{ $user->npm }}" required> </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kelas</label>
+                        <select class="form-select" name="kelas_id">
+                            @foreach ($kelas as $k)
+                                <option value="{{ $k->id }}" {{ $k->id == $user->kelas_id ? 'selected' : '' }}>
+                                    {{ $k->nama_kelas }}
+                                </option> @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button> </div>
+            </form>
         </div>
     </div>
-    @endforeach
+</div>
+@endforeach
 @endsection

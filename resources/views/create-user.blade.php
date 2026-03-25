@@ -6,6 +6,12 @@
 
 @section('content')
     <h1>Tambah User</h1>
+    @if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Berhasil!</strong> {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
     <form action="{{ route('user-management.store') }}" method="POST">
         @csrf
         <div class="mb-3">

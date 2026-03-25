@@ -35,8 +35,8 @@ class UserManagementController extends Controller
     }
     public function index()
 {
-    $users = $this->UserModel->getUser();
-    
+
+    $users = $this->UserModel->getUser()->paginate(5); 
     $kelas = $this->kelasModel->getKelas(); 
 
     return view('user-management', compact('users', 'kelas'));
