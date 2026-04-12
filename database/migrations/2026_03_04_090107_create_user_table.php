@@ -14,12 +14,13 @@ return new class extends Migration
         Schema::create('user', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
-            $table->string('npm');
+            $table->string('npm')->unique();
+            $table->string('email')->unique();
+            $table->string('password');       
             $table->foreignId('kelas_id')->constrained('kelas');
             $table->timestamps();
         });
     }
-
 
     /**
      * Reverse the migrations.

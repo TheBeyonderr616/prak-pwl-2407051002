@@ -1,17 +1,26 @@
 <?php
 
 namespace App\Models;
-
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Support\Str;
 
-class UserModel extends Model
+class UserModel extends Authenticatable 
 {
-    use HasFactory;
+    use HasFactory, HasRoles;
 
     protected $table = 'user';
-    protected $guarded = ['id'];
+
+    protected $guard_name = 'web';
+
+    protected $fillable = [
+        'name',
+        'npm',
+        'kelas_id',
+        'email',
+        'password',
+    ];
 
     public $incrementing = false;
     protected $keyType = 'string';
@@ -31,9 +40,8 @@ class UserModel extends Model
     }
 
     public function getUser()
-{
-    return $this->join('kelas', 'kelas.id', '=', 'user.kelas_id')
-                ->select('user.*', 'kelas.nama_kelas as nama_kelas'); 
-                
+    {
+        return $this->join('kelas', 'kelas.id', '=', 'user.kelas_id')
+                    ->select('user.*', 'kelas.nama_kelas as nama_kelas');
     }
 }

@@ -14,16 +14,29 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = [
-            [
-                'name' => 'Syawal Putra Akbar',
-                'npm' => '2407051002',
-                'kelas_id' => Kelas::where('D3 Manajemen Informatika', 'A')->first()->id
-            ]
-        ];
 
-        foreach ($users as $user) {
-            UserModel::create($user);
-        }
+        $dosen = UserModel::firstOrCreate([
+            'name' => 'DosenIlkomp',
+            'npm' => '1234567890',
+            'kelas_id' => Kelas::where('nama_kelas', 'B')->first()->id,
+            'password' => bcrypt('password'), 
+            'email' => 'dosen@test.com',    
+        ]);
+        $dosen->assignRole('dosen'); 
+        $mahasiswa = UserModel::firstOrCreate([
+            'name' => 'MahasiswaIlkomp',
+            'npm' => '1234567891',
+            'kelas_id' => Kelas::where('nama_kelas', 'A')->first()->id,
+            'password' => bcrypt('password'),
+            'email' => 'mahasiswa@test.com',
+        ]);
+        $mahasiswa->assignRole('mahasiswa'); 
+        UserModel::firstOrCreate([
+            'name' => 'Syawal Putra Akbar',
+            'npm' => '2407051002',
+            'kelas_id' => Kelas::where('nama_kelas', 'A')->first()->id,
+            'password' => bcrypt('password'),
+            'email' => 'syawal@test.com',
+        ])->assignRole('mahasiswa');
     }
 }

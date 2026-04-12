@@ -71,13 +71,13 @@ class UserManagementController extends Controller
             'kelas_id' => $request->input('kelas_id')
         ]);
 
-        return redirect()->route('user-management.index');
+        return redirect()->route('user');
     }
 
     public function destroy($id)
     {
         $user = UserModel::findOrFail($id);
         $user->delete();
-        return redirect()->route('user-management.index');
+        return redirect()->route('user');
     }
 }
